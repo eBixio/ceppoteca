@@ -1,6 +1,6 @@
 // Ceppoteca −80 °C: funziona anche senza rete davanti al freezer.
 // I dati degli elenchi non passano mai da qui: arrivano nella parte dopo "#" del link, che il browser non invia al sito.
-const C = 'ceppoteca80-1ce717e8';
+const C = 'ceppoteca80-20261205b';
 const FILES = ['./', './index.html', './jsqr.js', './manifest.webmanifest', './favicon.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
