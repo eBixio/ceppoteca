@@ -40,6 +40,8 @@ main{max-width:720px;margin:0 auto;padding:12px 14px}
 .btn.big{width:100%;min-height:56px;font-size:18px}
 .btn.dan{color:var(--err);border-color:color-mix(in srgb,var(--err) 40%,var(--line))}
 .btn:active{filter:brightness(.92)}
+.fab[hidden]{display:none}
+body.nofab{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:30;box-shadow:0 6px 24px rgba(0,0,0,.25);min-height:56px;padding:0 24px;font-size:17px;white-space:nowrap}
 .kind{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:99px;background:var(--hitbg);color:var(--hit);margin:0}
 .kind.m{background:color-mix(in srgb,var(--pet) 14%,var(--bg));color:var(--pet)}
@@ -80,8 +82,9 @@ main{max-width:720px;margin:0 auto;padding:12px 14px}
 .mini{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:5px;border:1px solid var(--line);border-radius:8px;background:var(--bg);margin-bottom:10px}
 .mini i{border-radius:3px;background:var(--cell);height:11px}
 .mini i.on{background:var(--hit)}
-.slots{display:flex;gap:3px}
-.slots i{flex:1;height:26px;border-radius:5px;background:var(--cell);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;color:var(--mute)}
+.slots{display:flex;flex-direction:column-reverse;gap:3px}
+.dend{font-size:11px;color:var(--mute);text-align:center;line-height:1.2;margin:2px 0}
+.slots i{height:22px;border-radius:5px;background:var(--cell);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;color:var(--mute)}
 .slots i.on{background:var(--hit);border-color:var(--hit);color:#fff;font-weight:700}
 .wtx{font-size:12px;color:var(--mute);margin-top:4px;line-height:1.3}
 .grid{display:grid;gap:2px;max-width:260px;user-select:none;-webkit-user-select:none}
@@ -245,6 +248,7 @@ function groups(L) {
 function render() {
   const L = cur(), main = $('#main'), pp = pendingParts();
   $('#scan').textContent = pp ? `Scansiona il QR ${pp.missing[0]} di ${pp.n}` : 'Scansiona dal PC';
+  const fab = !L || !!pp; $('#scan').hidden = !fab; document.body.classList.toggle('nofab', !fab);
   const partBanner = pp ? `<div class="banner"><p>Ricevuto ${pp.got} QR su ${pp.n}. Sul PC passa al QR ${pp.missing.join(', ')} e scansionalo.</p><button class="btn pri big" data-scan>Scansiona il QR ${pp.missing[0]}</button></div>` : '';
   if (!L) {
     $('#sub').textContent = 'Freezer −80 °C · cassettone superiore';
@@ -294,10 +298,10 @@ function boxHtml(L, g, gi, done) {
   L.rows.forEach((r, ri) => { grid += `<span class="gl">${E(r)}</span>`; for (let c = 0; c < L.cols; c++) { const x = at.get(ri * L.cols + c);
     grid += x ? `<button class="c t${done.has(x.i) ? ' dn' : ''}" data-cell="${x.i}" aria-label="${E(r + (c + 1))}">${x.j + 1}</button>` : `<span class="c"></span>`; } });
   grid += '</div>';
-  const loc = p ? `<p class="loc">Vano <b>${p.v + 1}</b> · colonna <b>${p.c + 1}</b> · cassetto <b>${p.d + 1}</b> · posto <b>${p.s + 1}</b></p>`
+  const loc = p ? `<p class="loc">Vano <b>${p.v + 1}</b> · colonna <b>${p.c + 1}</b> · cassetto <b>${p.d + 1}</b> · posto <b>${p.s + 1}</b> da davanti</p>`
     : `<p class="loc nopos">Posizione della scatola nel freezer non riconosciuta: cercala per nome.</p>`;
   const side = p ? `<div aria-hidden="true"><p class="wl">Vano ${p.v + 1}</p><div class="mini">${Array.from({ length: NCOL * NDR }, (_, k) => { const c = k % NCOL, d = Math.floor(k / NCOL); return `<i class="${c === p.c && d === p.d ? 'on' : ''}"></i>`; }).join('')}</div>
-    <p class="wl">Cassetto ${p.d + 1}</p><div class="slots">${Array.from({ length: PER }, (_, s) => `<i class="${s === p.s ? 'on' : ''}">${s + 1}</i>`).join('')}</div><div class="wtx">posto ${p.s + 1} da sinistra</div></div>` : '<div></div>';
+    <p class="wl">Cassetto ${p.d + 1}</p><div class="dend">↑ fondo</div><div class="slots">${Array.from({ length: PER }, (_, s) => `<i class="${s === p.s ? 'on' : ''}">${s + 1}</i>`).join('')}</div><div class="dend">↓ davanti · verso di te</div><div class="wtx">posto ${p.s + 1} contando da davanti</div></div>` : '<div></div>';
   const its = g.idx.map((i, j) => { const it = L.items[i], on = done.has(i);
     const bits = [it.date, it.seq ? `piastra n° ${it.seq}` : '', it.x].filter(Boolean).map(E).join(' · ');
     return `<li><button class="it${on ? ' dn' : ''}" data-i="${i}" aria-pressed="${on}"><span class="pos">${E(it.cell)}</span><span class="tx"><span class="code">${E(it.code || '—')}</span><span class="org">${E(it.org || 'microrganismo non indicato')}</span>${bits ? `<small>${bits}</small>` : ''}</span><span class="tick" aria-hidden="true">✓</span></button></li>`; }).join('');
@@ -326,7 +330,7 @@ function toggle(i) {
 function openLists() {
   const t = LISTS.map(l => { const nd = l.done.length, nt = l.items.length;
     return `<li><button class="op${l.id === CUR ? ' cur' : ''}" data-open="${E(l.id)}"><b>${NOUN[l.k][2]} · ${nt} ${nt === 1 ? 'ceppo' : 'ceppi'}</b><small>Dal PC ${E(fmtSent(l.sent))} · ${nd} di ${nt} fatti</small></button><button class="btn dan del" data-del="${E(l.id)}" aria-label="Elimina">✕</button></li>`; }).join('');
-  sheet(`<button class="btn shx" data-close>Chiudi</button><h2>Elenchi sul telefono</h2>${LISTS.length ? `<ul class="ll">${t}</ul><p class="hint">Restano solo su questo telefono. Ne tengo al massimo ${MAXL}: quando arriva il ${MAXL + 1}°, tolgo il più vecchio già finito.</p>` : '<p class="hint">Nessun elenco.</p>'}`);
+  sheet(`<button class="btn shx" data-close>Chiudi</button><h2>Elenchi sul telefono</h2>${LISTS.length ? `<ul class="ll">${t}</ul><p class="hint">Restano solo su questo telefono. Ne tengo al massimo ${MAXL}: quando arriva il ${MAXL + 1}°, tolgo il più vecchio già finito.</p>` : '<p class="hint">Nessun elenco.</p>'}<button class="btn pri big" data-scan style="margin-top:12px">Scansiona un nuovo elenco dal PC</button>`);
 }
 function sheet(html) { $('#sh').innerHTML = html; $('#ov').hidden = false; }
 const closeSheet = () => { $('#ov').hidden = true; };
@@ -393,7 +397,7 @@ document.addEventListener('click', e => {
   const it = t.closest('[data-i]'); if (it) { toggle(+it.dataset.i); return; }
   const c = t.closest('[data-cell]'); if (c) { const b = document.querySelector(`.it[data-i="${c.dataset.cell}"]`); if (b) { if (getComputedStyle(b).display === 'none') { toggle(+c.dataset.cell); return; } b.scrollIntoView({ behavior: 'smooth', block: 'center' }); b.classList.add('hl'); setTimeout(() => b.classList.remove('hl'), 1400); } return; }
   const g = t.closest('[data-go]'); if (g) { const s = document.getElementById('bx-' + g.dataset.go); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
-  if (t.closest('[data-scan]') || t.id === 'scan') { openScan(); return; }
+  if (t.closest('[data-scan]') || t.id === 'scan') { closeSheet(); openScan(); return; }
   if (t.id === 'scx') { closeScan(); return; }
   if (t.id === 'lists') { openLists(); return; }
   const o = t.closest('[data-open]'); if (o) { CUR = o.dataset.open; save(); closeSheet(); render(); scrollTo(0, 0); return; }
