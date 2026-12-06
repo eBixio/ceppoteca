@@ -1,6 +1,6 @@
 // Ceppoteca −80 °C: funziona anche senza rete davanti al freezer.
 // I dati degli elenchi non passano mai da qui: arrivano nella parte dopo "#" del link, che il browser non invia al sito.
-const C = 'ceppoteca80-20261206b';
+const C = 'ceppoteca80-20261206c';
 const FILES = ['./', './index.html', './jsqr.js', './manifest.webmanifest', './favicon.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 // librerie della vista 3D ("Trova"): le salvo subito, così al −80 funziona anche senza rete
 const CDN = ['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js', 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js'];

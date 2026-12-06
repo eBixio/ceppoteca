@@ -122,6 +122,9 @@ body.nofab{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 .v3c canvas{display:block;width:100%;height:100%}
 .v3f{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 .v3f .hint{margin:0;font-size:13px}
+.v3f #v3ok{min-height:52px;padding:10px 22px;font-size:18px;animation:okin .35s ease-out}
+@keyframes okin{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.v3f #v3ok{animation:none}}
 .v3m{position:absolute;left:16px;right:16px;top:40%;transform:translateY(-50%);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-align:center;font-weight:600}
 .v3lab{position:absolute;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .3s;z-index:2}
 .v3lab.on{opacity:1}
@@ -209,7 +212,7 @@ body.nofab{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 <div class="v3" id="v3" hidden role="dialog" aria-modal="true" aria-label="Dove si trova il ceppo nel freezer">
   <div class="v3h"><div class="v3t" id="v3t"></div><button class="btn" id="v3x">Chiudi</button></div>
   <div class="v3c" id="v3c"><div class="v3lab" id="v3lab" aria-hidden="true"><div></div></div><div class="v3m" id="v3msg" hidden></div></div>
-  <div class="v3f"><span class="hint">Trascina per girare · due dita per avvicinarti</span><button class="btn" id="v3r">↻ Rivedi</button></div>
+  <div class="v3f"><span class="hint">Trascina per girare · due dita per avvicinarti</span><button class="btn" id="v3r">↻ Rivedi</button><button class="btn pri" id="v3ok" hidden>Preso</button></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -236,7 +239,7 @@ const BACK = ['rimesso', 'rimessi', 'Da rimettere a posto', 'rimettere a posto']
 const isBack = L => !!L && L.k === 'p' && L.phase === 'back';
 const dset = L => isBack(L) ? (Array.isArray(L.back) ? L.back : (L.back = [])) : L.done;
 const nounOf = L => isBack(L) ? BACK : NOUN[L.k];
-const K_VIEW = 'cep80.view'; let VIEW = ls.get(K_VIEW, 'full') === 'compact' ? 'compact' : 'full';
+const K_VIEW = 'cep80.view'; let VIEW = 'compact';   // all'apertura sempre l'elenco compatto
 const ICO_FIND = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>';
 
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 3200); }
@@ -512,6 +515,7 @@ async function find3(i) {
   if (v3.hidden) return;
   if (!V3 && !init3()) { msg.textContent = 'Questo telefono non riesce a mostrare la vista 3D. La posizione è scritta qui sopra.'; return; }
   msg.hidden = true;
+  V3.idx = i;
   build3(L, it, p);
   V3.on = true; play3(); loop3();
 }
@@ -650,12 +654,19 @@ function focus3(level) {
   V.goal = { T, P };
 }
 function stop3() { V3.st.forEach(clearTimeout); V3.st = []; }
+// tasto alla fine dell'animazione: Preso (Rimesso / Messo via), oppure torna all'elenco se è già segnato
+function okBtn(show) {
+  const b = $('#v3ok'), L = cur(); if (!show || !L || !V3 || !(V3.idx >= 0)) { b.hidden = true; return; }
+  const N = nounOf(L), done = dset(L).includes(V3.idx);
+  b.textContent = done ? `✓ Già ${N[0]} · torna all’elenco` : N[0][0].toUpperCase() + N[0].slice(1); b.dataset.done = done ? '1' : ''; b.hidden = false;
+}
 function play3() {
-  const V = V3; stop3();
+  const V = V3; stop3(); okBtn(false);
   V.doorA = V.drZ = V.lidA = V.lift = 0; V.door.rotation.y = 0; V.T.D.position.z = 0; V.T.P.rotation.x = 0; V.T.BG.position.y = 0.006; V.vl = 0;
   focus3('lab'); V.cam.position.copy(V.goal.P); V.ctl.target.copy(V.goal.T); V.ctl.update();
-  if (RM) { focus3('box'); return; }
+  if (RM) { focus3('box'); okBtn(true); return; }
   ['fz', 'dr', 'box'].forEach((l, k) => V.st.push(setTimeout(() => { if (V.on) focus3(l); }, 350 + k * 1100)));
+  V.st.push(setTimeout(() => { if (V.on) okBtn(true); }, 3500));
 }
 function loop3() {
   const V = V3; let t0 = performance.now(); cancelAnimationFrame(V.raf);
@@ -685,6 +696,7 @@ function step3(dt, now) {
     if (V.cam.position.distanceTo(V.goal.P) < 0.002 && V.ctl.target.distanceTo(V.goal.T) < 0.002) V.goal = null; }
 }
 function close3() {
+  $('#v3ok').hidden = true;
   $('#v3').hidden = true; document.body.style.overflow = ''; $('#v3lab').classList.remove('on');
   if (V3) { V3.on = false; stop3(); cancelAnimationFrame(V3.raf); dispose3(); }
 }
@@ -700,6 +712,7 @@ document.addEventListener('click', e => {
   const fd = t.closest('[data-find]'); if (fd) { find3(+fd.dataset.find); return; }
   if (t.id === 'v3x') { close3(); return; }
   if (t.id === 'v3r') { if (V3 && V3.sc) { V3.on = true; play3(); loop3(); } return; }
+  if (t.id === 'v3ok') { const i = V3 ? V3.idx : -1, was = t.dataset.done === '1'; close3(); if (!was && i >= 0) { toggle(i); const L = cur(); if (L) toast(`Segnato come ${nounOf(L)[0]}`); } return; }
   const mk = t.closest('[data-mark]'); if (mk) { toggle(+mk.dataset.mark); return; }
   const vw = t.closest('[data-view]'); if (vw) { VIEW = vw.dataset.view === 'compact' ? 'compact' : 'full'; ls.set(K_VIEW, VIEW); render(); scrollTo(0, 0); return; }
   if (t.closest('[data-back]')) { const L = cur(); if (L) { L.phase = 'back'; if (!Array.isArray(L.back)) L.back = []; save(); VIEW = 'compact'; ls.set(K_VIEW, VIEW); render(); scrollTo(0, 0); toast('Rimetti a posto ogni ceppo e tocca «Rimesso»'); } return; }
