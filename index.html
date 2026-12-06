@@ -130,6 +130,30 @@ body.nofab{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 .v3lab>div{position:absolute;left:22px;top:-18px;transform:translateY(-100%);background:#0b1a1c;color:#fff;border-left:4px solid var(--hit);border-radius:6px;padding:5px 9px;white-space:nowrap;font-size:13px;line-height:1.35}
 .v3lab b{font-family:var(--mono);font-size:16px}
 .hidedone .it.dn{display:none}
+/* elenco compatto */
+.vw{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn.sm{min-height:44px;padding:8px 14px;font-size:15px}
+.kind.b{background:var(--okbg);color:var(--ok)}
+.lnk{background:none;border:0;padding:6px 0;color:var(--pet);text-decoration:underline;font-size:15px;cursor:pointer;min-height:40px}
+.cl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.cr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 10px 10px 12px}
+.cr .bp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cr .bn{font-family:var(--mono);font-weight:800;font-size:19px;letter-spacing:.01em;overflow-wrap:anywhere}
+.cr .ps{font-family:var(--mono);font-weight:800;font-size:22px;line-height:1;background:var(--hit);color:#fff;border-radius:10px;padding:7px 11px}
+.cr .ln{margin-top:6px;font-size:15px;line-height:1.35}
+.cr .ln b{font-family:var(--mono);font-size:16px}
+.cr .ln .dt{color:var(--mute)}
+.cr .ln i{display:block}
+.cr .ac{display:flex;flex-direction:column;gap:6px}
+.cr .ac button{min-height:46px;min-width:98px;padding:6px 10px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.cr .ac svg{width:17px;height:17px}
+.cr .ac .mk{background:var(--hit);border-color:var(--hit);color:#fff}
+.cr.dn{background:var(--okbg);border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.cr.dn .ps{background:var(--ok)}
+.cr.dn .bn,.cr.dn .ln{opacity:.7}
+.cr.dn .ln b{text-decoration:line-through}
+.cr.dn .ac .mk{background:var(--ok);border-color:var(--ok)}
+.hidedone .cr.dn{display:none}
 .nopos{color:var(--err);font-weight:600}
 /* fogli e scanner */
 .ov{position:fixed;inset:0;z-index:50;background:rgba(5,15,16,.55);display:flex;align-items:flex-end;justify-content:center}
@@ -207,6 +231,13 @@ let CUR = ls.get(K_CUR, null), HIDE = !!ls.get(K_HIDE, false);
 const save = () => { if (!ls.set(K_LISTS, LISTS)) toast('Il telefono non riesce a salvare: spazio pieno o navigazione privata.'); ls.set(K_CUR, CUR); };
 const cur = () => LISTS.find(l => l.id === CUR) || null;
 const NOUN = { p: ['preso', 'presi', 'Da prendere', 'prendere'], m: ['messo via', 'messi via', 'Da mettere via', 'mettere via'] };
+// dopo averli presi tutti: fase per rimetterli a posto, con le sue spunte
+const BACK = ['rimesso', 'rimessi', 'Da rimettere a posto', 'rimettere a posto'];
+const isBack = L => !!L && L.k === 'p' && L.phase === 'back';
+const dset = L => isBack(L) ? (Array.isArray(L.back) ? L.back : (L.back = [])) : L.done;
+const nounOf = L => isBack(L) ? BACK : NOUN[L.k];
+const K_VIEW = 'cep80.view'; let VIEW = ls.get(K_VIEW, 'full') === 'compact' ? 'compact' : 'full';
+const ICO_FIND = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>';
 
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 3200); }
 const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (_) { } };
@@ -295,17 +326,23 @@ function render() {
       <p>I dati arrivano dallo schermo alla fotocamera e restano solo su questo telefono.</p></section>` + installHint();
     release(); return;
   }
-  const N = NOUN[L.k], G = groups(L), nd = L.done.length, nt = L.items.length, done = new Set(L.done);
+  const N = nounOf(L), G = groups(L), D = dset(L), nd = D.length, nt = L.items.length, done = new Set(D), back = isBack(L);
   $('#sub').textContent = `${N[2]} · ${nt} ${nt === 1 ? 'ceppo' : 'ceppi'}`;
   const pct = nt ? Math.round(nd / nt * 100) : 0;
-  let h = partBanner + `<section class="head card"><p class="kind ${L.k}">${N[2]}</p>
+  let h = partBanner + `<section class="head card"><p class="kind ${back ? 'b' : L.k}">${N[2]}</p>
     <h1>${nt} ${nt === 1 ? 'ceppo' : 'ceppi'} in ${G.length} ${G.length === 1 ? 'scatola' : 'scatole'}</h1>
     <p class="meta">Dal PC ${E(fmtSent(L.sent) || '')}${L.src ? ' · ' + E(L.src) : ''}</p>
     <div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${nt}" aria-valuenow="${nd}"><i style="width:${pct}%"></i></div>
-    <div class="pl"><span><b id="nd">${nd}</b> di ${nt} ${nt === 1 ? N[0] : N[1]}</span><label class="tg"><input type="checkbox" id="hide"${HIDE ? ' checked' : ''}> Nascondi i fatti</label></div></section>`;
-  if (nt && nd === nt) h += `<section class="banner done-all"><h2>Fatto ✓</h2><p style="font-weight:400">Tutti i ${nt} ceppi sono stati ${N[1]}.${L.k === 'm' ? ' Ora sul PC puoi premere «2 · Chiudi il lotto».' : ''}</p><button class="btn dan" data-del="${E(L.id)}">Elimina questo elenco dal telefono</button></section>`;
-  h += mapHtml(L, G, done);
-  G.forEach((g, gi) => h += boxHtml(L, g, gi, done));
+    <div class="pl"><span><b id="nd">${nd}</b> di ${nt} ${nt === 1 ? N[0] : N[1]}</span><label class="tg"><input type="checkbox" id="hide"${HIDE ? ' checked' : ''}> Nascondi i fatti</label></div>
+    <div class="vw">${VIEW === 'compact' ? '<button class="btn sm" data-view="full">▦ Vista per scatole</button>' : '<button class="btn sm" data-view="compact">☰ Elenco compatto</button>'}</div>
+    ${back ? '<button class="lnk" data-take>← Torna all’elenco da prendere</button>' : ''}</section>`;
+  if (nt && nd === nt) {
+    if (L.k === 'p' && !back) h += `<section class="banner done-all"><h2>Tutti presi ✓</h2><p style="font-weight:400">Hai preso tutti i ${nt} ceppi. Quando hai finito di usarli, rimettili a posto con lo stesso elenco.</p><button class="btn pri big" data-back>Rimettili a posto</button><p style="margin:12px 0 0"><button class="btn dan sm" data-del="${E(L.id)}">Elimina questo elenco dal telefono</button></p></section>`;
+    else if (back) h += `<section class="banner done-all"><h2>Tutti rimessi a posto ✓</h2><p style="font-weight:400">Tutti i ${nt} ceppi sono tornati nel freezer.</p><button class="btn dan" data-del="${E(L.id)}">Elimina questo elenco dal telefono</button></section>`;
+    else h += `<section class="banner done-all"><h2>Fatto ✓</h2><p style="font-weight:400">Tutti i ${nt} ceppi sono stati ${N[1]}.${L.k === 'm' ? ' Ora sul PC puoi premere «2 · Chiudi il lotto».' : ''}</p><button class="btn dan" data-del="${E(L.id)}">Elimina questo elenco dal telefono</button></section>`;
+  }
+  if (VIEW === 'compact') h += compactHtml(L, G, done);
+  else { h += mapHtml(L, G, done); G.forEach((g, gi) => h += boxHtml(L, g, gi, done)); }
   main.innerHTML = h;
   main.classList.toggle('hidedone', HIDE);
   wake();
@@ -343,6 +380,15 @@ function boxHtml(L, g, gi, done) {
     return `<li><div class="it${on ? ' dn' : ''}" role="button" tabindex="0" data-i="${i}" aria-pressed="${on}"><span class="pos">${E(it.cell)}</span><span class="tx"><span class="code">${E(it.code || '—')}</span><span class="org">${E(it.org || 'microrganismo non indicato')}</span>${bits ? `<small>${bits}</small>` : ''}${p ? `<button class="fd" data-find="${i}" aria-label="Trova ${E(it.code || 'il ceppo')} nel freezer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Trova</button>` : ''}</span><span class="tick" aria-hidden="true">✓</span></div></li>`; }).join('');
   return `<section class="card bx" id="bx-${gi}"><div class="bh"><h2>${E(g.box)}</h2><span class="cnt" data-cnt="${gi}">${n - left} di ${n}</span></div>${loc}<div class="bxw">${grid}${side}</div><ul class="its">${its}</ul></section>`;
 }
+// elenco compatto: scatola e posizione in grande, poi codice, data e microrganismo; in fondo Trova e Preso/Rimesso
+function compactHtml(L, G, done) {
+  const N = nounOf(L), lab = N[0][0].toUpperCase() + N[0].slice(1);
+  const rows = G.flatMap(g => g.idx.map(i => { const it = L.items[i], on = done.has(i);
+    return `<li class="cr${on ? ' dn' : ''}" data-row="${i}"><div><div class="bp"><span class="ps">${E(it.cell)}</span><span class="bn">${E(it.box || '—')}</span></div>
+      <div class="ln"><b>${E(it.code || '—')}</b>${it.date ? ` <span class="dt">· ${E(it.date)}</span>` : ''}<i>${E(it.org || 'microrganismo non indicato')}</i></div></div>
+      <div class="ac">${g.p ? `<button data-find="${i}" aria-label="Trova ${E(it.code || 'il ceppo')} nel freezer">${ICO_FIND}Trova</button>` : ''}<button class="mk" data-mark="${i}" aria-pressed="${on}">${on ? '✓ ' + lab : lab}</button></div></li>`; })).join('');
+  return `<section class="card"><ul class="cl">${rows}</ul></section>`;
+}
 function installHint() {
   if (standalone()) return '';
   return `<section class="card"><h2 style="margin:0 0 6px;font-size:17px">Mettila sulla schermata Home</h2><p class="hint" style="margin:0">${isIOS()
@@ -351,21 +397,23 @@ function installHint() {
 }
 function toggle(i) {
   const L = cur(); if (!L || !(i >= 0 && i < L.items.length)) return;
-  const before = L.done.length, k = L.done.indexOf(i), on = k < 0; on ? L.done.push(i) : L.done.splice(k, 1); save(); buzz(on ? 20 : 10);
-  if (L.done.length === L.items.length || before === L.items.length) { const y = scrollY; render(); scrollTo(0, y); return; }
+  const D = dset(L), before = D.length, k = D.indexOf(i), on = k < 0; on ? D.push(i) : D.splice(k, 1); save(); buzz(on ? 20 : 10);
+  if (VIEW === 'compact' || D.length === L.items.length || before === L.items.length) { const y = scrollY; render(); scrollTo(0, y);
+    if (on && D.length === L.items.length) { const ba = document.querySelector('.done-all'); if (ba) setTimeout(() => ba.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60); }
+    return; }
   // aggiornamento sul posto
   document.querySelectorAll(`[data-i="${i}"]`).forEach(b => { b.classList.toggle('dn', on); b.setAttribute('aria-pressed', on); });
   document.querySelectorAll(`[data-cell="${i}"]`).forEach(b => b.classList.toggle('dn', on));
-  const done = new Set(L.done), G = groups(L), nt = L.items.length;
-  $('#nd').textContent = L.done.length; $('.prog i').style.width = Math.round(L.done.length / nt * 100) + '%';
+  const done = new Set(D), G = groups(L), nt = L.items.length;
+  $('#nd').textContent = D.length; $('.prog i').style.width = Math.round(D.length / nt * 100) + '%';
   G.forEach((g, gi) => { const el = document.querySelector(`[data-cnt="${gi}"]`); if (el) el.textContent = `${g.idx.filter(x => done.has(x)).length} di ${g.idx.length}`; });
   const mp = document.querySelector('.map'); if (mp) mp.outerHTML = mapHtml(L, G, done);
 }
 
 /* ---------- elenchi ---------- */
 function openLists() {
-  const t = LISTS.map(l => { const nd = l.done.length, nt = l.items.length;
-    return `<li><button class="op${l.id === CUR ? ' cur' : ''}" data-open="${E(l.id)}"><b>${NOUN[l.k][2]} · ${nt} ${nt === 1 ? 'ceppo' : 'ceppi'}</b><small>Dal PC ${E(fmtSent(l.sent))} · ${nd} di ${nt} fatti</small></button><button class="btn dan del" data-del="${E(l.id)}" aria-label="Elimina">✕</button></li>`; }).join('');
+  const t = LISTS.map(l => { const nd = dset(l).length, nt = l.items.length;
+    return `<li><button class="op${l.id === CUR ? ' cur' : ''}" data-open="${E(l.id)}"><b>${nounOf(l)[2]} · ${nt} ${nt === 1 ? 'ceppo' : 'ceppi'}</b><small>Dal PC ${E(fmtSent(l.sent))} · ${nd} di ${nt} ${isBack(l) ? 'rimessi' : 'fatti'}</small></button><button class="btn dan del" data-del="${E(l.id)}" aria-label="Elimina">✕</button></li>`; }).join('');
   sheet(`<button class="btn shx" data-close>Chiudi</button><h2>Elenchi sul telefono</h2>${LISTS.length ? `<ul class="ll">${t}</ul><p class="hint">Restano solo su questo telefono. Ne tengo al massimo ${MAXL}: quando arriva il ${MAXL + 1}°, tolgo il più vecchio già finito.</p>` : '<p class="hint">Nessun elenco.</p>'}<button class="btn pri big" data-scan style="margin-top:12px">Scansiona un nuovo elenco dal PC</button>`);
 }
 function sheet(html) { $('#sh').innerHTML = html; $('#ov').hidden = false; }
@@ -652,6 +700,10 @@ document.addEventListener('click', e => {
   const fd = t.closest('[data-find]'); if (fd) { find3(+fd.dataset.find); return; }
   if (t.id === 'v3x') { close3(); return; }
   if (t.id === 'v3r') { if (V3 && V3.sc) { V3.on = true; play3(); loop3(); } return; }
+  const mk = t.closest('[data-mark]'); if (mk) { toggle(+mk.dataset.mark); return; }
+  const vw = t.closest('[data-view]'); if (vw) { VIEW = vw.dataset.view === 'compact' ? 'compact' : 'full'; ls.set(K_VIEW, VIEW); render(); scrollTo(0, 0); return; }
+  if (t.closest('[data-back]')) { const L = cur(); if (L) { L.phase = 'back'; if (!Array.isArray(L.back)) L.back = []; save(); VIEW = 'compact'; ls.set(K_VIEW, VIEW); render(); scrollTo(0, 0); toast('Rimetti a posto ogni ceppo e tocca «Rimesso»'); } return; }
+  if (t.closest('[data-take]')) { const L = cur(); if (L) { L.phase = 'take'; save(); render(); scrollTo(0, 0); } return; }
   const it = t.closest('[data-i]'); if (it) { toggle(+it.dataset.i); return; }
   const c = t.closest('[data-cell]'); if (c) { const b = document.querySelector(`.it[data-i="${c.dataset.cell}"]`); if (b) { if (getComputedStyle(b).display === 'none') { toggle(+c.dataset.cell); return; } b.scrollIntoView({ behavior: 'smooth', block: 'center' }); b.classList.add('hl'); setTimeout(() => b.classList.remove('hl'), 1400); } return; }
   const g = t.closest('[data-go]'); if (g) { const s = document.getElementById('bx-' + g.dataset.go); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
