@@ -147,6 +147,14 @@ body.nofab{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 .sc[hidden]{display:none}
 .sc video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .sc .fr{position:absolute;left:50%;top:44%;width:min(74vw,62vh);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:22px;box-shadow:0 0 0 100vmax rgba(0,0,0,.45);border:3px solid rgba(255,255,255,.85)}
+.sc .fr{transition:border-color .15s,box-shadow .15s}
+.sc .fr.ok{border-color:#22c55e;border-width:5px;box-shadow:0 0 0 100vmax rgba(0,0,0,.45),0 0 26px 6px rgba(34,197,94,.85)}
+.sc .fr.no{border-color:#ef4444;border-width:5px}
+.sc .qo{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sc .qo polygon{fill:rgba(34,197,94,.18);stroke:#22c55e;stroke-width:6;stroke-linejoin:round;filter:drop-shadow(0 0 8px rgba(34,197,94,.9));opacity:0;transition:opacity .15s}
+.sc .qo.on polygon{opacity:1}
+.sc .qo.no polygon{fill:rgba(239,68,68,.15);stroke:#ef4444;filter:none}
+.sc .st.ok{color:#bbf7d0}
 .sc .st{position:absolute;left:0;right:0;top:calc(14px + env(safe-area-inset-top));text-align:center;padding:0 18px;font-size:17px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 .sc .bt{position:absolute;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:10px;padding:0 16px}
 .sc .bt .btn{background:rgba(255,255,255,.95);color:#10201f;border:0}
@@ -168,7 +176,8 @@ body.nofab{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 <div class="ov" id="ov" hidden><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
 <div class="sc" id="sc" hidden role="dialog" aria-modal="true" aria-label="Scansiona il QR dal PC">
   <video id="vid" playsinline muted autoplay></video>
-  <div class="fr" aria-hidden="true"></div>
+  <div class="fr" id="scfr" aria-hidden="true"></div>
+  <svg class="qo" id="qo" aria-hidden="true"><polygon id="qop" points=""/></svg>
   <div class="st" id="scst">Inquadra il QR sullo schermo del PC</div>
   <div class="msg" id="scmsg" hidden></div>
   <div class="bt"><button class="btn" id="scx">Chiudi</button></div>
@@ -389,28 +398,45 @@ async function openScan() {
 function loadJsQR() { return new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'jsqr.js'; s.onload = () => window.jsQR ? ok() : ko(); s.onerror = ko; document.head.appendChild(s); }); }
 function scanErr(t) { const m = $('#scmsg'); m.textContent = t; m.hidden = false; stopStream(); }
 function stopStream() { if (SC && SC.stream) SC.stream.getTracks().forEach(t => t.stop()); const v = $('#vid'); v.srcObject = null; }
-function closeScan() { if (SC) SC.on = false; stopStream(); SC = null; $('#sc').hidden = true; render(); }
+function closeScan() { if (SC) SC.on = false; stopStream(); SC = null; $('#sc').hidden = true; clearTimeout(glow.h); $('#scfr').classList.remove('ok', 'no'); $('#qo').classList.remove('on', 'no'); $('#scst').classList.remove('ok'); render(); }
 async function tick() {
   if (!SC || !SC.on) return;
   const v = $('#vid');
   if (v.readyState >= 2 && v.videoWidth) {
-    let txt = null;
+    let txt = null, pts = null;
     try {
-      if (SC.det) { const r = await SC.det.detect(v); if (r && r.length) txt = r[0].rawValue; }
+      if (SC.det) { const r = await SC.det.detect(v); if (r && r.length) { txt = r[0].rawValue; pts = r[0].cornerPoints; } }
       else { const w = v.videoWidth, h = v.videoHeight, sc = Math.min(1, 800 / Math.max(w, h)), W = Math.round(w * sc), H = Math.round(h * sc);
         if (SC.cv.width !== W) { SC.cv.width = W; SC.cv.height = H; } SC.cx.drawImage(v, 0, 0, W, H);
-        const r = window.jsQR(SC.cx.getImageData(0, 0, W, H).data, W, H, { inversionAttempts: 'dontInvert' }); if (r) txt = r.data; }
+        const r = window.jsQR(SC.cx.getImageData(0, 0, W, H).data, W, H, { inversionAttempts: 'dontInvert' });
+        if (r) { txt = r.data; const L = r.location; pts = [L.topLeftCorner, L.topRightCorner, L.bottomRightCorner, L.bottomLeftCorner].map(p => ({ x: p.x / sc, y: p.y / sc })); } }
     } catch (_) { }
-    if (txt && txt !== SC.last) { SC.last = txt; got(txt); if (!SC) return; }
+    if (!SC || !SC.on) return;
+    if (txt && txt !== SC.last) { SC.last = txt; SC.pts = pts; got(txt); if (!SC || !SC.on) return; }
   }
   setTimeout(tick, SC.det ? 120 : 160);
 }
+// illumina il QR letto: riquadro e contorno verdi (rossi se il QR non è della ceppoteca)
+function glow(ok, keep) {
+  const fr = $('#scfr'), qo = $('#qo'), st = $('#scst'), v = $('#vid'), pts = SC && SC.pts;
+  clearTimeout(glow.h); fr.classList.toggle('ok', ok); fr.classList.toggle('no', !ok); st.classList.toggle('ok', ok);
+  qo.classList.toggle('no', !ok); qo.classList.remove('on');
+  if (pts && pts.length === 4 && v.videoWidth) {
+    const W = v.clientWidth, H = v.clientHeight, s = Math.max(W / v.videoWidth, H / v.videoHeight), ox = (W - v.videoWidth * s) / 2, oy = (H - v.videoHeight * s) / 2;
+    const P = pts.map(p => ({ x: ox + p.x * s, y: oy + p.y * s })), cx = P.reduce((a, p) => a + p.x, 0) / 4, cy = P.reduce((a, p) => a + p.y, 0) / 4;
+    qo.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    $('#qop').setAttribute('points', P.map(p => `${Math.round(cx + (p.x - cx) * 1.08)},${Math.round(cy + (p.y - cy) * 1.08)}`).join(' '));
+    qo.classList.add('on');
+  }
+  if (!keep) glow.h = setTimeout(() => { fr.classList.remove('ok', 'no'); qo.classList.remove('on', 'no'); st.classList.remove('ok'); }, ok ? 900 : 1400);
+}
 function got(txt) {
   const r = accept(txt), st = $('#scst');
-  if (r.st === 'alien') { st.textContent = 'Questo QR non viene dal programma della ceppoteca'; return; }
-  if (r.st === 'bad') { st.textContent = 'QR non valido: rigeneralo dal PC'; return; }
-  if (r.st === 'part') { buzz(30); st.textContent = `Ricevuto ${r.got} QR su ${r.n}. Sul PC passa al QR ${r.missing[0]} e inquadralo`; return; }
-  closeScan(); report(r); scrollTo(0, 0);
+  if (r.st === 'alien') { glow(false); st.textContent = 'Questo QR non viene dal programma della ceppoteca'; return; }
+  if (r.st === 'bad') { glow(false); st.textContent = 'QR non valido: rigeneralo dal PC'; return; }
+  if (r.st === 'part') { glow(true); buzz(30); st.textContent = `✓ Letto il QR: ${r.got} su ${r.n}. Sul PC passa al QR ${r.missing[0]} e inquadralo`; return; }
+  glow(true, true); buzz([30, 40, 30]); st.textContent = '✓ QR letto'; SC.on = false;
+  setTimeout(() => { closeScan(); report(r); scrollTo(0, 0); }, 650);
 }
 
 /* ---------- Trova: il freezer in 3D, come nel programma del PC ---------- */
@@ -423,7 +449,7 @@ function loadLib([src, sri, ready]) {
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FW = 0.86, FD = 0.84, FH = 1.96, BASE = 0.2, TK = 0.035, IY0 = BASE + TK, IY1 = FH - TK, CH = (IY1 - IY0) / 4, NVANI = 4;
 const PITCH = 0.072, COLX = c => (c - 1.5) * 0.18, YRv = v => IY0 + (3 - v) * CH + 0.012, DRY = (d, v) => YRv(v) + 0.004 + (NDR - 1 - d) * PITCH, VCY = v => IY0 + (3 - v) * CH + CH / 2;
-const BX = 0.133, BH = 0.045, SLOTZ = s => 0.255 - s * 0.137, OUT = 0.75, DOOR = 2.05, LID = -1.95;
+const BX = 0.126, BH = 0.045, SLOTZ = s => 0.255 - s * 0.137, OUT = 0.75, DOOR = 2.05, LID = -1.95;
 let V3 = null;
 const cvs = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 function rr(x, l, t, w, h, r) { x.beginPath(); x.moveTo(l + r, t); x.arcTo(l + w, t, l + w, t + h, r); x.arcTo(l + w, t + h, l, t + h, r); x.arcTo(l, t + h, l, t, r); x.arcTo(l, t, l + w, t, r); x.closePath(); }
@@ -467,9 +493,19 @@ function build3(L, it, p) {
   const tex = c => { const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = V3.R.capabilities.getMaxAnisotropy(); return t; };
   const M = (color, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.55, metalness: 0.05 }, o));
   const mat = { en: M(0xf4f6f6), in: M(0xdfe6e8, { roughness: 0.8 }), steel: M(0xb9c3c5, { metalness: 0.55, roughness: 0.35 }), dark: M(0x2b3437, { roughness: 0.7 }),
-    gas: M(0x59666a, { roughness: 0.9 }), floor: M(dark ? 0x1d2a2d : 0xe3e9ea, { roughness: 0.95 }), plast: M(0xf1f3ef, { roughness: 0.6 }), lid: M(0x0f4c55, { roughness: 0.5 }), fr: M(0xe9eeef, { metalness: 0.3, roughness: 0.45 }) };
+    gas: M(0x59666a, { roughness: 0.9 }), floor: M(dark ? 0x1d2a2d : 0xe3e9ea, { roughness: 0.95 }), plast: M(0xf1f3ef, { roughness: 0.6 }), lid: M(0xffffff, { roughness: 0.5 }), lid2: M(0xffffff, { roughness: 0.5 }), lidI: M(0xffffff, { roughness: 0.5 }), fr: M(0xe9eeef, { metalness: 0.3, roughness: 0.45 }) };
+  // coperchi: due tinte alternate (scura / chiara), uguali sopra e sui lati
+  const LIDA = '#2e7f89', LIDB = '#8cc8cf', lin = c => new THREE.Color().setStyle(c).convertSRGBToLinear();
+  mat.lid.color.copy(lin(LIDA)); mat.lid2.color.copy(lin(LIDB));
   const geo = new Map(), G = (w, h, d) => { const k = w + ',' + h + ',' + d; if (!geo.has(k)) geo.set(k, new THREE.BoxGeometry(w, h, d)); return geo.get(k); };
   const box = (w, h, d, m, x, y, z, par) => { const o = new THREE.Mesh(G(w, h, d), m); o.position.set(x, y, z); (par || sc).add(o); return o; };
+  // bordi scuri, per distinguere le scatole una dall'altra
+  const eg = new Map(), lineM = new THREE.LineBasicMaterial({ color: dark ? 0x9fb2b5 : 0x1d3236 });
+  const edge = o => { const k = o.geometry.uuid; if (!eg.has(k)) eg.set(k, new THREE.EdgesGeometry(o.geometry)); o.add(new THREE.LineSegments(eg.get(k), lineM)); return o; };
+  // coperchio con il numero della scatola, alternando tinta scura e chiara
+  const lidTop = (n, s) => { const c = cvs(256, 256), x = c.getContext('2d'); x.fillStyle = s % 2 ? LIDB : LIDA; x.fillRect(0, 0, 256, 256);
+    x.fillStyle = s % 2 ? '#0f2a2e' : '#ffffff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `700 ${n > 99 ? 60 : 70}px system-ui,sans-serif`; x.fillText(`Box ${n}`, 128, 112);
+    x.font = '500 30px system-ui,sans-serif'; x.globalAlpha = 0.85; x.fillText(`posto ${s + 1}`, 128, 178); return M(0xffffff, { map: tex(c), roughness: 0.5 }); };
   sc.add(new THREE.HemisphereLight(0xffffff, 0xaab4b6, 0.85));
   const sun = new THREE.DirectionalLight(0xffffff, 0.7); sun.position.set(2.5, 4.5, 3.5); sc.add(sun);
   const lamp = new THREE.PointLight(0xffffff, 0.55, 2.2); lamp.position.set(0.1, 1.95, 1.1); sc.add(lamp);
@@ -512,8 +548,8 @@ function build3(L, it, p) {
       const lp = new THREE.Mesh(new THREE.PlaneGeometry(0.128, 0.048), new THREE.MeshBasicMaterial({ map: tex(lc) })); lp.position.set(0, 0.031, 0.3395); D.add(lp);
       for (let s = 0; s < PER; s++) {
         const n = a + s; if (n > maxN) continue;
-        if (!on) { inst.push([x, y + 0.006, SLOTZ(s)]); continue; }
-        if (n !== it.n) { box(BX, BH, BX, mat.plast, 0, 0.006 + BH / 2, SLOTZ(s), D); box(BX + 0.003, 0.012, BX + 0.003, mat.lid, 0, 0.006 + BH + 0.006, SLOTZ(s), D); continue; }
+        if (!on) { inst.push([x, y + 0.006, SLOTZ(s), s]); continue; }
+        if (n !== it.n) { const lm = s % 2 ? mat.lid2 : mat.lid; edge(box(BX, BH, BX, mat.plast, 0, 0.006 + BH / 2, SLOTZ(s), D)); edge(box(BX + 0.003, 0.012, BX + 0.003, [lm, lm, lidTop(n, s), lm, lm, lm], 0, 0.006 + BH + 0.006, SLOTZ(s), D)); continue; }
         // la scatola da trovare: griglia sul fondo e coperchio con il nome
         const BG = new THREE.Group(); BG.position.set(0, 0.006, SLOTZ(s)); D.add(BG);
         const gc = cvs(256, 256), gx = gc.getContext('2d'), nr = L.rows.length, nc = L.cols, cs = Math.floor(222 / Math.max(nr, nc));
@@ -526,7 +562,7 @@ function build3(L, it, p) {
           gx.beginPath(); gx.arc(cx, cy, cs * 0.4, 0, 7); gx.fillStyle = me ? '#ff6a13' : '#c4ced0'; gx.fill();
           if (!me && mine.has(r * nc + k)) { gx.lineWidth = 3; gx.strokeStyle = '#ff6a13'; gx.beginPath(); gx.arc(cx, cy, cs * 0.44, 0, 7); gx.stroke(); }
           if (me) { gx.lineWidth = 4; gx.strokeStyle = '#10201f'; gx.beginPath(); gx.arc(cx, cy, cs * 0.5, 0, 7); gx.stroke(); } }
-        box(BX, BH, BX, [mat.plast, mat.plast, M(0xffffff, { map: tex(gc), roughness: 0.7 }), mat.plast, mat.plast, mat.plast], 0, BH / 2, 0, BG);
+        edge(box(BX, BH, BX, [mat.plast, mat.plast, M(0xffffff, { map: tex(gc), roughness: 0.7 }), mat.plast, mat.plast, mat.plast], 0, BH / 2, 0, BG));
         const P = new THREE.Group(); P.position.set(0, BH, -BX / 2); BG.add(P);
         const tc = cvs(256, 256), tx = tc.getContext('2d'); tx.fillStyle = '#ff6a13'; tx.fillRect(0, 0, 256, 256); tx.fillStyle = '#ffffff'; rr(tx, 20, 56, 216, 144, 10); tx.fill();
         tx.fillStyle = '#10201f'; tx.textAlign = 'center'; tx.font = `700 ${n > 99 ? 54 : 64}px system-ui,sans-serif`; tx.fillText(`Box ${n}`, 128, 140);
@@ -545,8 +581,10 @@ function build3(L, it, p) {
   }
   // tutte le altre scatole: due soli oggetti, per andare fluido anche sui telefoni meno recenti
   if (inst.length) {
-    const ib = new THREE.InstancedMesh(G(BX, BH, BX), mat.plast, inst.length), il = new THREE.InstancedMesh(G(BX + 0.003, 0.012, BX + 0.003), mat.lid, inst.length), m4 = new THREE.Matrix4();
-    inst.forEach(([x, y, z], k) => { ib.setMatrixAt(k, m4.makeTranslation(x, y + BH / 2, z)); il.setMatrixAt(k, m4.makeTranslation(x, y + BH + 0.006, z)); }); sc.add(ib, il);
+    const ib = new THREE.InstancedMesh(G(BX, BH, BX), mat.plast, inst.length), il = new THREE.InstancedMesh(G(BX + 0.003, 0.012, BX + 0.003), mat.lidI, inst.length), m4 = new THREE.Matrix4();
+    const c1 = lin(LIDA), c2 = lin(LIDB);
+    inst.forEach(([x, y, z, s], k) => { ib.setMatrixAt(k, m4.makeTranslation(x, y + BH / 2, z)); il.setMatrixAt(k, m4.makeTranslation(x, y + BH + 0.006, z)); il.setColorAt(k, s % 2 ? c2 : c1); });
+    if (il.instanceColor) il.instanceColor.needsUpdate = true; sc.add(ib, il);
   }
   Object.assign(V3, { sc, door, T, p, it, doorA: 0, doorGoal: 0, drZ: 0, drGoal: 0, lidA: 0, lidGoal: 0, lift: 0, liftGoal: 0, vl: 0, t0: performance.now(), level: 'lab', goal: null });
 }
