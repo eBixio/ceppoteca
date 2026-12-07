@@ -190,6 +190,51 @@ body.nofab{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 .hint{font-size:14px;color:var(--mute)}
 .kbd{font-weight:700;color:var(--ink)}
+
+/* Template NorayBanks: lettura dei barcode delle piastre */
+.tn{border:2px solid var(--ok)}
+.tn h1{font-size:22px;margin:8px 0 2px;line-height:1.2}
+.tnc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 12px}
+.tnc span{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center;font-size:13px;color:var(--mute);line-height:1.2}
+.tnc b{display:block;font-size:24px;color:var(--ink);font-variant-numeric:tabular-nums}
+.tnc .e b{color:var(--err)}
+.tnw{background:var(--hitbg);border:1px solid var(--hit);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-weight:600}
+.tnx{background:color-mix(in srgb,var(--err) 10%,var(--bg));border:1px solid var(--err);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-weight:600}
+.btn.go{background:#15803d;border-color:#15803d;color:#fff}
+.bc{position:fixed;inset:0;z-index:65;background:#000;color:#fff}
+.bc[hidden]{display:none}
+.bc video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bfr{position:absolute;left:5%;right:5%;top:42%;height:24%;transform:translateY(-50%);border:3px solid rgba(255,255,255,.9);border-radius:16px;box-shadow:0 0 0 100vmax rgba(0,0,0,.42);transition:border-color .15s,box-shadow .15s}
+.bfr::after{content:"";position:absolute;left:8%;right:8%;top:50%;border-top:2px solid rgba(255,80,80,.75)}
+.bfr.ok{border-color:#22c55e;border-width:5px;box-shadow:0 0 0 100vmax rgba(0,0,0,.42),0 0 26px 6px rgba(34,197,94,.8)}
+.bfr.ok::after{display:none}
+.btop{position:absolute;left:0;right:0;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 18px;background:linear-gradient(rgba(0,0,0,.7),transparent)}
+.btop .bcn{flex:1;min-width:0;font-size:14px;line-height:1.3}
+.btop .bcn b{font-size:16px}
+.btop .btn{background:rgba(255,255,255,.95);color:#10201f;border:0;min-height:44px;padding:8px 14px}
+.bwt{position:absolute;z-index:2;left:12px;right:12px;top:calc(68px + env(safe-area-inset-top));background:rgba(255,106,19,.95);color:#1a0d00;border-radius:12px;padding:8px 12px;font-weight:700;font-size:15px}
+.bwt[hidden]{display:none}
+.bst{position:absolute;z-index:2;left:14px;right:14px;top:calc(42% + 13% + 12px);text-align:center;font-size:17px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.bmsg{position:absolute;z-index:3;left:16px;right:16px;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.82);border-radius:16px;padding:16px;text-align:center}
+.bmsg[hidden]{display:none}
+.bfl{position:absolute;z-index:2;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#15803d;color:#fff;border-radius:99px;padding:10px 18px;font-weight:700;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .2s;pointer-events:none}
+.bfl.on{opacity:1}.bfl.e{background:var(--err)}.bfl.n{background:#3b4a4a}
+.bres{position:absolute;z-index:4;left:0;right:0;bottom:0;max-height:92%;overflow:auto;background:var(--bg);color:var(--ink);border-radius:22px 22px 0 0;padding:18px 16px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.45)}
+.bres[hidden]{display:none}
+.bres .rl{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0}
+.bres .rc{font-family:var(--mono);font-size:24px;font-weight:700;letter-spacing:.02em;margin:0 0 10px;overflow-wrap:anywhere}
+.bres .rp{font-size:36px;font-weight:800;line-height:1.08;margin:0 0 10px;overflow-wrap:anywhere;text-transform:uppercase}
+.bres .rp.x{color:var(--err);text-transform:none;font-size:30px}
+.bres .rd{font-size:26px;font-weight:700;margin:0 0 4px;font-variant-numeric:tabular-nums}
+.bres .rn{margin:12px 0 0;padding:10px 12px;border-radius:12px;font-weight:600;font-size:15px;line-height:1.35}
+.bres .rn.w{background:var(--hitbg);border:1px solid var(--hit)}
+.bres .rn.x{background:color-mix(in srgb,var(--err) 10%,var(--bg));border:1px solid var(--err)}
+.racts{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:16px}
+.racts.one{grid-template-columns:1fr}
+.racts .btn{min-height:72px;font-size:21px;font-weight:800;border:0;color:#fff;border-radius:16px}
+.racts .rno{background:var(--err)}
+.racts .rok{background:#15803d}
+.rerr{display:block;margin:10px auto 0;background:none;border:0;color:var(--mute);text-decoration:underline;font-size:14px;min-height:40px;padding:4px 12px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -213,6 +258,16 @@ body.nofab{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
   <div class="v3h"><div class="v3t" id="v3t"></div><button class="btn" id="v3x">Chiudi</button></div>
   <div class="v3c" id="v3c"><div class="v3lab" id="v3lab" aria-hidden="true"><div></div></div><div class="v3m" id="v3msg" hidden></div></div>
   <div class="v3f"><span class="hint">Trascina per girare · due dita per avvicinarti</span><button class="btn" id="v3r">↻ Rivedi</button><button class="btn pri" id="v3ok" hidden>Preso</button></div>
+</div>
+<div class="bc" id="bc" hidden role="dialog" aria-modal="true" aria-label="Leggi i barcode delle piastre">
+  <video id="bvid" playsinline muted autoplay></video>
+  <div class="bfr" id="bfr" aria-hidden="true"></div>
+  <div class="btop"><div class="bcn" id="bcn"></div><button class="btn" id="btorch" hidden>Torcia</button><button class="btn" id="bx">Fine</button></div>
+  <div class="bwt" id="bwt" hidden></div>
+  <div class="bst" id="bst"></div>
+  <div class="bmsg" id="bmsg" hidden></div>
+  <div class="bfl" id="bfl" aria-live="polite"></div>
+  <div class="bres" id="bres" hidden></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -266,6 +321,7 @@ function build(id, P) {
 }
 // testo letto (link o contenuto del QR) -> esito
 function accept(text) {
+  if (String(text).includes('#s=')) { const o = tnParse(text); return o ? { st: 'link', o } : { st: 'bad' }; }
   const i = String(text).indexOf('#c='); if (i < 0) return { st: 'alien' };
   const m = /^#c=([a-z0-9]{4,16})\.(\d{1,2})\.(\d{1,2})\.([A-Za-z0-9_-]+)$/.exec(String(text).slice(i).trim());
   if (!m) return { st: 'bad' };
@@ -287,12 +343,13 @@ function accept(text) {
 }
 function pendingParts() { const p = ls.get(K_PARTS, {}); const now = Date.now(); for (const id in p) { const x = p[id]; if (x && now - x.t < 3 * 3600e3) { const got = Object.keys(x.c).length; if (got < x.n) return { got, n: x.n, missing: Array.from({ length: x.n }, (_, j) => j + 1).filter(j => !x.c[j]) }; } } return null; }
 function fromHash() {
-  if (!location.hash.startsWith('#c=')) return;
+  if (!/^#[cs]=/.test(location.hash)) return;
   const r = accept(location.hash);
   try { history.replaceState(null, '', location.pathname + location.search); } catch (_) { }
   report(r);
 }
 function report(r) {
+  if (r.st === 'link') { tnConnect(r.o); return; }
   if (r.st === 'done') { toast(`Ricevuti ${r.list.items.length} ceppi da ${NOUN[r.list.k][3]}`); buzz(40); }
   else if (r.st === 'again') toast('Questo elenco è già sul telefono');
   else if (r.st === 'part') { toast(`Ricevuto ${r.got} QR su ${r.n}: ora inquadra il QR ${r.missing[0]}`); buzz(25); }
@@ -318,21 +375,23 @@ function groups(L) {
 function render() {
   const L = cur(), main = $('#main'), pp = pendingParts();
   $('#scan').textContent = pp ? `Scansiona il QR ${pp.missing[0]} di ${pp.n}` : 'Scansiona dal PC';
-  const fab = !L || !!pp; $('#scan').hidden = !fab; document.body.classList.toggle('nofab', !fab);
+  const fab = (!L && !TN) || !!pp; $('#scan').hidden = !fab; document.body.classList.toggle('nofab', !fab);
   const partBanner = pp ? `<div class="banner"><p>Ricevuto ${pp.got} QR su ${pp.n}. Sul PC passa al QR ${pp.missing.join(', ')} e scansionalo.</p><button class="btn pri big" data-scan>Scansiona il QR ${pp.missing[0]}</button></div>` : '';
+  if (!L && TN) { $('#sub').textContent = 'Barcode delle piastre · Template NorayBanks'; main.innerHTML = tnCard() + partBanner + installHint(); release(); tnKick(); return; }
   if (!L) {
     $('#sub').textContent = 'Freezer −80 °C · cassettone superiore';
     main.innerHTML = partBanner + `<section class="card empty"><h1>Nessun elenco sul telefono</h1>
       <ol><li>Sul PC apri <b>Ceppoteca</b> e segna i ceppi da prendere.</li>
       <li>Premi <span class="kbd">Manda al telefono</span>: compare un QR.</li>
       <li>Inquadralo con la fotocamera del telefono e tocca il link, oppure premi qui sotto <span class="kbd">Scansiona dal PC</span>.</li></ol>
-      <p>I dati arrivano dallo schermo alla fotocamera e restano solo su questo telefono.</p></section>` + installHint();
+      <p>I dati arrivano dallo schermo alla fotocamera e restano solo su questo telefono.</p>
+      <p><b>Barcode delle piastre:</b> in <b>Template NorayBanks</b> premi <span class="kbd">📱 Leggi col telefono</span> e inquadra il QR che compare.</p></section>` + installHint();
     release(); return;
   }
   const N = nounOf(L), G = groups(L), D = dset(L), nd = D.length, nt = L.items.length, done = new Set(D), back = isBack(L);
   $('#sub').textContent = `${N[2]} · ${nt} ${nt === 1 ? 'ceppo' : 'ceppi'}`;
   const pct = nt ? Math.round(nd / nt * 100) : 0;
-  let h = partBanner + `<section class="head card"><p class="kind ${back ? 'b' : L.k}">${N[2]}</p>
+  let h = tnCard() + partBanner + `<section class="head card"><p class="kind ${back ? 'b' : L.k}">${N[2]}</p>
     <h1>${nt} ${nt === 1 ? 'ceppo' : 'ceppi'} in ${G.length} ${G.length === 1 ? 'scatola' : 'scatole'}</h1>
     <p class="meta">Dal PC ${E(fmtSent(L.sent) || '')}${L.src ? ' · ' + E(L.src) : ''}</p>
     <div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${nt}" aria-valuenow="${nd}"><i style="width:${pct}%"></i></div>
@@ -348,7 +407,7 @@ function render() {
   else { h += mapHtml(L, G, done); G.forEach((g, gi) => h += boxHtml(L, g, gi, done)); }
   main.innerHTML = h;
   main.classList.toggle('hidedone', HIDE);
-  wake();
+  wake(); tnKick();
 }
 function mapHtml(L, G, done) {
   const V = new Map();
@@ -486,7 +545,7 @@ function got(txt) {
   if (r.st === 'alien') { glow(false); st.textContent = 'Questo QR non viene dal programma della ceppoteca'; return; }
   if (r.st === 'bad') { glow(false); st.textContent = 'QR non valido: rigeneralo dal PC'; return; }
   if (r.st === 'part') { glow(true); buzz(30); st.textContent = `✓ Letto il QR: ${r.got} su ${r.n}. Sul PC passa al QR ${r.missing[0]} e inquadralo`; return; }
-  glow(true, true); buzz([30, 40, 30]); st.textContent = '✓ QR letto'; SC.on = false;
+  glow(true, true); buzz([30, 40, 30]); st.textContent = r.st === 'link' ? '✓ Collegamento a Template NorayBanks' : '✓ QR letto'; SC.on = false;
   setTimeout(() => { closeScan(); report(r); scrollTo(0, 0); }, 650);
 }
 
@@ -701,6 +760,250 @@ function close3() {
   if (V3) { V3.on = false; stop3(); cancelAnimationFrame(V3.raf); dispose3(); }
 }
 
+
+/* ---------- Template NorayBanks: il telefono legge i barcode delle piastre ----------
+   Il PC mostra un QR con i dati del collegamento. Poi telefono e PC si scambiano i messaggi
+   attraverso un repository privato su GitHub (va bene anche con i dati mobili).
+   Tutto è cifrato (AES-GCM) con una chiave che passa solo dal QR sullo schermo del PC. */
+const K_TN = 'cep80.tnb', K_DEV = 'cep80.dev', GHAPI = 'https://api.github.com';
+let TN = ls.get(K_TN, null); if (!TN || typeof TN !== 'object' || TN.v !== 1) TN = null;
+let TNT = null, TNK = null, TNload = null, TNerr = '', tnPollT = 0, tnSendBusy = false, tnLastPc = '', tnOffArm = 0;
+const DEV = (() => { let d = ls.get(K_DEV, ''); if (!/^[a-z0-9]{6,12}$/.test(d)) { d = Math.random().toString(36).slice(2, 10).padEnd(8, '0'); ls.set(K_DEV, d); } return d; })();
+const saveTN = () => { if (TN) ls.set(K_TN, TN); else { try { localStorage.removeItem(K_TN); } catch (_) { } } };
+const enc8 = new TextEncoder(), dec8 = new TextDecoder();
+const b64s = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+const normCode = s => String(s ?? '').replace(/\s+/g, '').replace(/[^0-9A-Za-z_\-\/.]/g, '');
+const hm = t => new Date(t).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+const sleep = ms => new Promise(ok => setTimeout(ok, ms));
+function tnParse(text) {
+  const i = String(text).indexOf('#s=');
+  try {
+    const o = JSON.parse(dec8.decode(b64u(String(text).slice(i + 3).trim())));
+    if (o && o.v === 1 && /^[\w.-]+\/[\w.-]+$/.test(o.r) && Number.isInteger(o.i) && /^[a-z0-9]{6,16}$/.test(o.s) && Number.isInteger(o.st)
+      && Array.isArray(o.t) && o.t.length >= 1 && o.t.length <= 60 && o.t.every(Number.isInteger) && typeof o.k === 'string' && o.k.length >= 40 && o.k.length <= 50
+      && typeof o.a === 'string' && o.a.length >= 20 && o.a.length < 300) return o;
+  } catch (_) { }
+  return null;
+}
+async function tnKey() { if (!TNK) TNK = await crypto.subtle.importKey('raw', b64u(TN.k), 'AES-GCM', false, ['encrypt', 'decrypt']); return TNK; }
+async function seal(obj) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: enc8.encode(TN.s) }, await tnKey(), enc8.encode(JSON.stringify(obj))));
+  const u = new Uint8Array(12 + ct.length); u.set(iv); u.set(ct, 12); return `N1.${TN.s}.${b64s(u)}`;
+}
+async function unseal(b64) { const u = b64u(b64); return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.subarray(0, 12), additionalData: enc8.encode(TN.s) }, await tnKey(), u.subarray(12))); }
+async function gh(method, path, body) {
+  const T = TN; if (!T) throw Object.assign(new Error('off'), { status: -1 });
+  let r;
+  try { r = await fetch(GHAPI + path, { method, cache: 'no-cache', headers: Object.assign({ Authorization: 'Bearer ' + T.a, Accept: 'application/vnd.github+json' }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined }); }
+  catch (_) { throw Object.assign(new Error('rete'), { status: 0 }); }
+  if (!r.ok) throw Object.assign(new Error('GitHub ' + r.status), { status: r.status });
+  return r.status === 204 ? null : r.json();
+}
+const tnWhy = e => e && e.status === 401 ? 'La chiave GitHub non è più valida: sul PC aggiornala e mostra di nuovo il QR.'
+  : e && (e.status === 404 || e.status === 410) ? 'Il PC ha chiuso il collegamento. Sul PC premi di nuovo «📱 Leggi col telefono» e inquadra il QR.'
+  : e && e.status === 0 ? 'Il telefono non riesce a raggiungere internet: attiva i dati mobili o il Wi-Fi e riprova.'
+  : 'Non riesco a scaricare i dati dal PC. Riprova tra poco.';
+async function tnConnect(o) {
+  if (TN && TN.s === o.s && !TN.closed) { toast('Il telefono è già collegato a questo PC'); render(); return; }
+  if (BC) closeBC();
+  TN = { v: 1, r: o.r, i: o.i, s: o.s, st: o.st, t: o.t, k: o.k, a: o.a, n: +o.n || 0, at: Date.now(), q: 0, out: [], sent: [], pc: null, closed: false };
+  TNK = null; TNT = null; TNerr = ''; tnLastPc = ''; saveTN(); render(); scrollTo(0, 0);
+  await tnLoad();
+  if (TN && TNT) { tnPush({ k: 'hi', p: DEV }); buzz(40); toast('Collegato al PC: ora puoi leggere i barcode'); }
+}
+function tnLoad() {
+  if (!TN || TNT || TN.closed) return Promise.resolve(); if (TNload) return TNload;
+  TNload = (async () => {
+    try {
+      const pre = `N1.${TN.s}.T.`, parts = [];
+      for (const id of TN.t) { const c = await gh('GET', `/repos/${TN.r}/issues/comments/${id}`); if (!c || typeof c.body !== 'string' || !c.body.startsWith(pre)) throw new Error('contenuto'); parts.push(c.body.slice(pre.length).trim()); }
+      const P = JSON.parse(dec8.decode(fflate.inflateSync(await unseal(parts.join('')))));
+      if (!P || P.v !== 1 || !Array.isArray(P.t)) throw new Error('contenuto');
+      const m = new Map(); for (const a of P.t) if (Array.isArray(a) && a[0] != null) m.set(String(a[0]), [S(a[1], 60), S(a[2], 20)]);
+      if (!TN) return;
+      TNT = m; TNerr = ''; TN.n = m.size; TN.pcl = Array.isArray(P.l) ? P.l.slice(-800) : []; saveTN();
+    } catch (e) {
+      TNerr = tnWhy(e && e.status !== undefined ? e : null);
+      if (TN && e && (e.status === 404 || e.status === 410)) { TN.closed = true; saveTN(); }
+    } finally { TNload = null; }
+    if (BC) bcTop(); else { const y = scrollY; render(); scrollTo(0, y); }
+    tnPoll(); tnSend();
+  })();
+  return TNload;
+}
+// dopo ogni disegno: se c'è un collegamento, scarico i dati, mando ciò che è in coda e ascolto il PC
+function tnKick() { if (!TN || TN.closed) return; if (!TNT && !TNload && !TNerr) tnLoad(); if (TN.out.length) tnSend(); if (TNT && !tnPollT) tnPoll(); }
+function tnPush(m) { if (!TN) return; TN.out.push(m); saveTN(); tnSend(); }
+async function tnSend() {
+  if (tnSendBusy || !TN || TN.closed) return; tnSendBusy = true; let wait = 3000;
+  try {
+    while (TN && !TN.closed && TN.out.length) {
+      const m = TN.out[0];
+      try { await gh('POST', `/repos/${TN.r}/issues/${TN.i}/comments`, { body: await seal(m) }); }
+      catch (e) {
+        if (!TN) break;
+        TN.net = e.status === 0 ? 'rete' : 'gh'; saveTN(); tnUpd();
+        if (e.status === 401 || e.status === 404 || e.status === 410) { if (e.status !== 401) TN.closed = true; TNerr = tnWhy(e); saveTN(); tnUpd(); break; }
+        await sleep(wait); wait = Math.min(60000, wait * 2); continue;
+      }
+      if (!TN) break; TN.out.shift(); TN.net = ''; wait = 3000; saveTN(); tnUpd();
+    }
+  } finally { tnSendBusy = false; }
+}
+// ascolto il PC ogni 4 s: dice cosa c'è già nella lista e se sta aspettando una risposta
+async function tnPoll() {
+  clearTimeout(tnPollT); tnPollT = 0; if (!TN || !TNT || TN.closed) return;
+  if (document.visibilityState === 'visible') {
+    try {
+      const c = await gh('GET', `/repos/${TN.r}/issues/comments/${TN.st}`), pre = `N1.${TN.s}.`;
+      if (TN && c && typeof c.body === 'string' && c.body.startsWith(pre)) {
+        const p = JSON.parse(dec8.decode(await unseal(c.body.slice(pre.length))));
+        const j = JSON.stringify([p.w, p.l, p.end]);
+        if (TN && j !== tnLastPc) { tnLastPc = j; TN.pc = { w: p.w ? S(p.w, 220) : '', l: Array.isArray(p.l) ? p.l.slice(-800) : [] }; if (p.end) TN.closed = true; saveTN(); tnUpd(); }
+      }
+    } catch (e) { if (TN && e && (e.status === 404 || e.status === 410)) { TN.closed = true; saveTN(); tnUpd(); return; } }
+  }
+  if (TN && !TN.closed) tnPollT = setTimeout(tnPoll, 4000);
+}
+const tnCounts = () => { const T = TN || { sent: [], out: [] }, ok = T.sent.filter(x => x.e === 'ok').length; return { ok, err: T.sent.length - ok, pend: T.out.filter(m => m.k === 'r').length }; };
+function tnUpd() { if (BC) bcTop(); if (!$('#tn')) return; const y = scrollY; render(); scrollTo(0, y); }
+function tnCard() {
+  if (!TN) return '';
+  const c = tnCounts(), w = TN.pc && TN.pc.w;
+  let h = `<section class="card tn" id="tn"><p class="kind b">Template NorayBanks</p>`;
+  if (TN.closed) h += `<h1>Collegamento chiuso dal PC</h1><p class="meta">Per leggere altre piastre, sul PC premi «📱 Leggi col telefono» e inquadra il nuovo QR.</p>${c.pend ? `<p class="tnx">${c.pend} ${c.pend === 1 ? 'piastra non è arrivata' : 'piastre non sono arrivate'} al PC: rileggile dopo esserti ricollegato.</p>` : ''}`;
+  else if (!TNT) h += TNerr ? `<h1>Collegamento non riuscito</h1><p class="tnx">${E(TNerr)}</p><button class="btn pri big" data-tnretry>Riprova</button>` : `<h1>Collegamento al PC…</h1><p class="meta">Scarico i dati dei campioni.</p>`;
+  else h += `<h1>Collegato al PC</h1><p class="meta">Dalle ${hm(TN.at)} · ${TN.n.toLocaleString('it-IT')} campioni</p>`;
+  if (TN.sent.length || c.pend) h += `<div class="tnc"><span><b>${c.ok}</b>confermate</span><span class="e"><b>${c.err}</b>con errore</span><span><b>${c.pend}</b>da inviare</span></div>`;
+  if (c.pend && !TN.closed) h += `<p class="tnw">${TN.net === 'rete' ? 'Il telefono non è connesso: le piastre partono appena torna la rete.' : 'Invio al PC in corso…'}</p>`;
+  if (TNT && TNerr && !TN.closed) h += `<p class="tnx">${E(TNerr)}</p>`;
+  if (w && !TN.closed) h += `<p class="tnw">Sul PC: ${E(w)}</p>`;
+  if (TNT && !TN.closed) h += `<button class="btn go big" data-bc>Leggi barcode</button>`;
+  return h + `<p style="margin:10px 0 0"><button class="lnk" data-tnoff>${TN.closed ? 'Chiudi' : 'Scollega il telefono'}</button></p></section>`;
+}
+function tnOff() {
+  if (!TN) return;
+  const p = tnCounts().pend;
+  if (!TN.closed && Date.now() - tnOffArm > 3000) { tnOffArm = Date.now(); toast(p ? `${p} ${p === 1 ? 'piastra non è ancora arrivata' : 'piastre non sono ancora arrivate'} al PC: tocca di nuovo per scollegare lo stesso` : 'Tocca di nuovo per scollegare il telefono dal PC'); return; }
+  tnOffArm = 0; if (BC) closeBC(); clearTimeout(tnPollT); tnPollT = 0;
+  TN = null; TNT = null; TNK = null; TNerr = ''; saveTN(); render(); toast('Telefono scollegato');
+}
+
+/* ---------- lettore di barcode ---------- */
+const BC_LIB = ['https://cdn.jsdelivr.net/npm/barcode-detector@3.2.5/dist/iife/ponyfill.js', 'sha384-8t95xhsUmHRfwPozqKyHSZVz5xUr9iHGElQJnq82cZ1yjKd2hPXuQeKFMVhtcUJd'];
+const BC_WASM = ['https://cdn.jsdelivr.net/npm/zxing-wasm@3.1.8/dist/reader/zxing_reader.wasm', '8451d7fe72f3d8e9ced56c7b6805e8bab88a0c218bfcd25c47c0a999e8188f3d'];
+const BC_FMT = ['code_128', 'code_39', 'code_93', 'codabar', 'itf', 'ean_13', 'ean_8', 'upc_a', 'upc_e', 'data_matrix', 'qr_code'];
+let BC = null, DET = null, AC = null, bcWL = null;
+async function bcDetector() {
+  if (DET) return DET;
+  try { if ('BarcodeDetector' in window) { const f = await BarcodeDetector.getSupportedFormats(); const ok = BC_FMT.filter(x => f.includes(x)); if (ok.includes('code_128') && ok.includes('code_39')) return (DET = new BarcodeDetector({ formats: ok })); } } catch (_) { }
+  // su iPhone (e dove manca il lettore del browser) uso ZXing: la libreria e il suo motore arrivano dal CDN,
+  // controllati con la loro impronta, e poi restano salvati nell'app per l'uso senza rete
+  await loadLib([BC_LIB[0], BC_LIB[1], () => window.BarcodeDetectionAPI]);
+  const A = window.BarcodeDetectionAPI, buf = await (await fetch(BC_WASM[0])).arrayBuffer();
+  const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map(x => x.toString(16).padStart(2, '0')).join('');
+  if (h !== BC_WASM[1]) throw new Error('impronta');
+  A.prepareZXingModule({ overrides: { wasmBinary: buf } });
+  const d = new A.BarcodeDetector({ formats: BC_FMT });
+  // la prima lettura carica il motore: la faccio subito su un'immagine vuota
+  const c = document.createElement('canvas'); c.width = c.height = 8; await d.detect(c);
+  return (DET = d);
+}
+function acInit() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (_) { AC = null; } }
+function bip(ok) { try { if (!AC) return; const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = ok ? 1500 : 440; g.gain.value = 0.15; o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + (ok ? 0.09 : 0.25)); } catch (_) { } }
+const bcStatus = t => { $('#bst').textContent = t; };
+function bcTop() {
+  if (!BC) return;
+  const c = tnCounts();
+  $('#bcn').innerHTML = `<b>${c.ok}</b> confermate · <b>${c.err}</b> con errore${c.pend ? `<br>${c.pend} da inviare${TN && TN.net === 'rete' ? ' · senza rete' : ''}` : ''}`;
+  const w = $('#bwt'), m = TN && TN.closed ? 'Il PC ha chiuso il collegamento.' : TN && TN.pc && TN.pc.w ? 'Sul PC: ' + TN.pc.w : '';
+  w.textContent = m; w.hidden = !m;
+}
+let bflT = 0;
+function bflash(t, k) { const f = $('#bfl'); f.textContent = t; f.className = 'bfl on' + (k ? ' ' + k : ''); clearTimeout(bflT); bflT = setTimeout(() => f.classList.remove('on'), 1600); }
+async function openBC() {
+  if (BC || !TN || !TNT || TN.closed) return;
+  acInit(); $('#toast').classList.remove('on');
+  $('#bc').hidden = false; $('#bres').hidden = true; $('#bmsg').hidden = true; $('#bfr').classList.remove('ok'); document.body.style.overflow = 'hidden';
+  BC = { on: true, cand: '', candN: 0, candT: 0, block: '', blockT: 0, cur: null };
+  bcTop(); bcStatus('Apro la fotocamera…');
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return bcFail('Questo browser non può usare la fotocamera.');
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }); }
+  catch (_) { return bcFail('Non riesco ad aprire la fotocamera. Controlla che il permesso per la fotocamera sia concesso a questa app.'); }
+  if (!BC || !BC.on) { stream.getTracks().forEach(x => x.stop()); return; }
+  BC.stream = stream;
+  const v = $('#bvid'); v.srcObject = BC.stream; try { await v.play(); } catch (_) { }
+  try { const tr = BC.stream.getVideoTracks()[0], cap = tr.getCapabilities ? tr.getCapabilities() : {}; if (cap.focusMode && cap.focusMode.includes('continuous')) tr.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => { }); $('#btorch').hidden = !cap.torch; } catch (_) { }
+  try { if ('wakeLock' in navigator) bcWL = await navigator.wakeLock.request('screen'); } catch (_) { bcWL = null; }
+  if (!DET) bcStatus('Preparo il lettore…');
+  try { await bcDetector(); } catch (_) { return bcFail('Non riesco a caricare il lettore di codici a barre. Chiudi, controlla la connessione e riprova.'); }
+  if (!BC || !BC.on) return;
+  BC.cv = document.createElement('canvas'); BC.cx = BC.cv.getContext('2d', { willReadFrequently: true });
+  bcStatus('Inquadra il codice a barre della piastra'); bcTick();
+}
+function bcFail(t) { const m = $('#bmsg'); m.textContent = t; m.hidden = false; bcStatus(''); if (BC) { BC.on = false; if (BC.stream) BC.stream.getTracks().forEach(x => x.stop()); } }
+function closeBC() {
+  if (BC) { BC.on = false; if (BC.stream) BC.stream.getTracks().forEach(x => x.stop()); }
+  BC = null; const v = $('#bvid'); v.srcObject = null; $('#bc').hidden = true; $('#bres').hidden = true; document.body.style.overflow = '';
+  try { bcWL && bcWL.release(); } catch (_) { } bcWL = null;
+  const y = scrollY; render(); scrollTo(0, y);
+}
+async function bcTick() {
+  if (!BC || !BC.on) return;
+  const v = $('#bvid');
+  if (!BC.cur && v.readyState >= 2 && v.videoWidth) {
+    // leggo la fascia centrale dell'immagine, dove c'è il riquadro
+    const W = v.videoWidth, H = v.videoHeight, cw = Math.round(W * 0.92), ch = Math.round(Math.min(H * 0.5, cw * 0.75)), sx = Math.round((W - cw) / 2), sy = Math.round((H - ch) / 2);
+    const k = Math.min(1, 1280 / cw), w = Math.round(cw * k), h = Math.round(ch * k);
+    if (BC.cv.width !== w || BC.cv.height !== h) { BC.cv.width = w; BC.cv.height = h; }
+    BC.cx.drawImage(v, sx, sy, cw, ch, 0, 0, w, h);
+    let val = '';
+    try { const r = await DET.detect(BC.cv); const b = r && r.find(x => normCode(x.rawValue)); if (b) val = normCode(b.rawValue); } catch (_) { }
+    if (!BC || !BC.on) return;
+    const now = performance.now();
+    // lo stesso codice si rilegge solo dopo che è uscito dall'inquadratura
+    if (BC.block) { if (val === BC.block) BC.blockT = now; else if (now - BC.blockT > 900) BC.block = ''; }
+    if (val && val !== BC.block && !BC.cur) {
+      if (val === BC.cand && now - BC.candT < 1500) BC.candN++; else { BC.cand = val; BC.candN = 1; }
+      BC.candT = now;
+      if (BC.candN >= 2) { BC.cand = ''; BC.candN = 0; bcGot(val); }
+    }
+  }
+  setTimeout(bcTick, 80);
+}
+function bcGot(code) {
+  if (!BC || !TN) return;
+  BC.cur = code; BC.block = code; BC.blockT = performance.now();
+  const rec = TNT && TNT.get(code);
+  bip(!!rec); buzz(rec ? 60 : [80, 60, 80]); $('#bfr').classList.add('ok');
+  const lst = TN.pc && TN.pc.l && TN.pc.l.length ? TN.pc.l : (TN.pcl || []);
+  const inPc = lst.filter(a => Array.isArray(a) && a[0] === code).map(a => a[1]);
+  const mine = TN.sent.some(x => x.c === code) || TN.out.some(m => m.c === code);
+  BC.dup = inPc.length > 0 || mine;
+  let h = `<p class="rl">Codice letto</p><p class="rc">${E(code)}</p>`;
+  if (rec) h += `<p class="rl">Cognome del paziente</p><p class="rp">${E(rec[0] || '—')}</p><p class="rl">Data del prelievo</p><p class="rd">${E(rec[1] || '—')}</p>`;
+  else h += `<p class="rp x">Non trovato</p><p class="rn x">Questo codice non è nella Ceppoteca caricata sul PC. Controlla di aver letto il barcode giusto.</p>`;
+  if (BC.dup) h += `<p class="rn w">Già letta${inPc.length ? ` (nella lista del PC: piastra n° ${inPc.map(E).join(', ')})` : ''}. Conferma solo se è un altro microrganismo dello stesso campione.</p>`;
+  h += `<div class="racts${rec ? '' : ' one'}"><button class="btn rno" data-rno>Annulla</button>${rec ? '<button class="btn rok" data-rok>Conferma</button>' : ''}</div><button class="rerr" data-rerr>Passa ma con errore</button>`;
+  const r = $('#bres'); r.innerHTML = h; r.hidden = false; r.scrollTop = 0; bcStatus('');
+}
+function decide(e) {
+  if (!BC || !BC.cur || !TN) return;
+  const code = BC.cur; BC.cur = null; BC.block = code; BC.blockT = performance.now();
+  $('#bres').hidden = true; $('#bfr').classList.remove('ok');
+  if (e) {
+    TN.q = (TN.q || 0) + 1;
+    const m = { k: 'r', p: DEV, q: TN.q, c: code, e, d: BC.dup ? 1 : 0, t: Date.now() };
+    TN.sent.push({ q: m.q, c: code, e, t: m.t }); if (TN.sent.length > 3000) TN.sent.splice(0, TN.sent.length - 3000);
+    tnPush(m); buzz(30);
+    bflash(e === 'ok' ? `✓ Confermata · ${code}` : `Passata con errore · ${code}`, e === 'ok' ? '' : 'e');
+  } else bflash('Annullata: non la mando al PC', 'n');
+  bcTop(); bcStatus('Inquadra il prossimo codice a barre');
+}
+function bcTorch() { try { const tr = BC && BC.stream && BC.stream.getVideoTracks()[0]; if (!tr) return; BC.torch = !BC.torch; tr.applyConstraints({ advanced: [{ torch: BC.torch }] }).catch(() => { }); } catch (_) { } }
+
 /* ---------- schermo acceso mentre lavori ---------- */
 let WL = null;
 async function wake() { try { if ('wakeLock' in navigator && !WL && document.visibilityState === 'visible' && cur()) { WL = await navigator.wakeLock.request('screen'); WL.addEventListener('release', () => { WL = null; }); } } catch (_) { WL = null; } }
@@ -709,6 +1012,14 @@ function release() { try { WL && WL.release(); } catch (_) { } WL = null; }
 /* ---------- eventi ---------- */
 document.addEventListener('click', e => {
   const t = e.target;
+  if (t.closest('[data-bc]')) { openBC(); return; }
+  if (t.id === 'bx') { closeBC(); return; }
+  if (t.closest('[data-rok]')) { decide('ok'); return; }
+  if (t.closest('[data-rerr]')) { decide('err'); return; }
+  if (t.closest('[data-rno]')) { decide(null); return; }
+  if (t.id === 'btorch') { bcTorch(); return; }
+  if (t.closest('[data-tnoff]')) { tnOff(); return; }
+  if (t.closest('[data-tnretry]')) { TNerr = ''; render(); tnLoad(); return; }
   const fd = t.closest('[data-find]'); if (fd) { find3(+fd.dataset.find); return; }
   if (t.id === 'v3x') { close3(); return; }
   if (t.id === 'v3r') { if (V3 && V3.sc) { V3.on = true; play3(); loop3(); } return; }
@@ -728,9 +1039,10 @@ document.addEventListener('click', e => {
   if (t.closest('[data-close]') || t.id === 'ov') { closeSheet(); return; }
 });
 document.addEventListener('change', e => { if (e.target.id === 'hide') { HIDE = e.target.checked; ls.set(K_HIDE, HIDE); $('#main').classList.toggle('hidedone', HIDE); } });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#v3').hidden) close3(); else if (SC) closeScan(); else closeSheet(); return; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (BC) { if (BC.cur) decide(null); else closeBC(); } else if (!$('#v3').hidden) close3(); else if (SC) closeScan(); else closeSheet(); return; }
   const it = e.target.classList && e.target.classList.contains('it') ? e.target : null; if (it && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggle(+it.dataset.i); } });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { wake(); } else if (SC) closeScan(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { wake(); if (TN && TNT && !TN.closed) { tnPoll(); tnSend(); } } else { if (SC) closeScan(); if (BC) closeBC(); } });
+addEventListener('online', () => { if (TN) { tnKick(); tnSend(); } });
 addEventListener('hashchange', fromHash);
 addEventListener('storage', e => { if (e.key === K_LISTS || e.key === K_CUR) { LISTS = ls.get(K_LISTS, []); CUR = ls.get(K_CUR, null); render(); } });
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => { });

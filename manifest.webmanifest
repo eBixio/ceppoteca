@@ -1,7 +1,7 @@
 {
   "name": "Ceppoteca −80 °C",
   "short_name": "Ceppoteca",
-  "description": "Elenchi dei ceppi da mettere via o da prendere nel freezer −80 °C, mandati dal PC con un QR.",
+  "description": "Elenchi dei ceppi da mettere via o da prendere nel freezer −80 °C, mandati dal PC con un QR, e lettura dei barcode delle piastre.",
   "lang": "it",
   "start_url": "./",
   "scope": "./",
